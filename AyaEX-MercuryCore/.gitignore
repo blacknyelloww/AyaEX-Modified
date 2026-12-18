@@ -1,0 +1,12 @@
+.DS_Store
+.env
+/data
+/keys
+/Economy/Economy
+/Economy/Economy.exe
+
+# VPS deployment (deploy/deploy.sh): settings, and files made on the VPS
+/deploy/vps.env
+/deploy/Caddyfile.vps
+/deploy/certs/
+/deploy/wg-mercury.conf

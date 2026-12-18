@@ -1,0 +1,99 @@
+/* A menu shown on hover or focus: <div class="dropdown"><trigger /><div class="dropdown-content"><ul>…</ul></div></div> */
+
+.dropdown {
+	position: relative;
+	display: inline-block;
+
+	& > *:focus {
+		outline: 2px solid transparent;
+		outline-offset: 2px;
+	}
+
+	& .dropdown-content {
+		position: absolute;
+		visibility: hidden;
+		opacity: 0;
+		translate: 0 -0.25rem;
+	}
+
+	&:focus-within .dropdown-content,
+	&:hover .dropdown-content {
+		visibility: visible;
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	&:hover .dropdown-ellipsis,
+	&:focus-within .dropdown-ellipsis {
+		opacity: 1;
+	}
+
+	&:is(details) summary::-webkit-details-marker {
+		display: none;
+	}
+}
+
+.dropdown-content {
+	z-index: 1000;
+	right: 0;
+	padding-top: 0.375rem;
+	max-height: 25rem !important;
+	overflow-y: auto;
+	transition:
+		opacity 0.15s,
+		translate 0.15s,
+		visibility 0.15s;
+
+	& ul {
+		list-style: none;
+		min-width: 11rem;
+		margin: 0;
+		padding: 0.25rem !important;
+		background: var(--background);
+		border: 1px solid var(--accent2);
+		border-radius: var(--rounding-lg) !important;
+		box-shadow: 0 1rem 2rem -0.75rem rgb(0 0 0 / 0.7);
+	}
+
+	& li {
+		padding: 0;
+	}
+
+	& a,
+	& button {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		width: 100%;
+		gap: 0.5rem;
+		padding: 0.5rem 0.75rem !important;
+		font-size: 0.9375rem;
+		border: none;
+		border-radius: var(--rounding-sm);
+		text-align: start !important;
+		transition: background 0.15s !important;
+	}
+
+	& a:hover,
+	& button:hover,
+	& a:focus-visible,
+	& button:focus-visible,
+	& a[data-highlighted],
+	& button[data-highlighted] {
+		background: var(--accent);
+		outline: none;
+	}
+
+	& fa {
+		width: 1rem;
+		padding: 0 !important;
+		text-align: center;
+	}
+}
+
+.dropdown-ellipsis {
+	cursor: pointer;
+	padding: 0.25rem 0.5rem;
+	transition: opacity 0.15s;
+	opacity: 0.5;
+}

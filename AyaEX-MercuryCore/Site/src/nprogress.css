@@ -1,0 +1,18 @@
+/* Modified nprogress.css file: the loading bar shown at the top of the page when navigating */
+
+/* Make clicks pass-through */
+#nprogress {
+	pointer-events: none;
+	& .bar {
+		background: var(--primary);
+		position: fixed;
+		z-index: 1031;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 2px;
+	}
+	& .peg {
+		display: none;
+	}
+}
