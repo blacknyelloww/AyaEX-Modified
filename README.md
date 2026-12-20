@@ -1,2 +1,3 @@
-2016 Roblox Revival
-u like old roblox? you join kawaii.
+# Kawaii-2016-Roblox
+
+2016 Roblox Revival. If you like old Roblox, join Kawaii.

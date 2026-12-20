@@ -1456,7 +1456,7 @@ func servePublicStatus(gameservers, editservers *Gameservers) {
 		}
 	} else {
 		Log(c.InCyan("~ Public status server is up on port 64992 ~"))
-		if err := http.ListenAndServe(":64992", mux); err != nil {
+		if err := http.ListenAndServe("127.0.0.1:64992", mux); err != nil {
 			Log(c.InRed("Failed to start public status server: " + err.Error()))
 		}
 	}
@@ -1505,7 +1505,7 @@ func main() {
 	go servePublicStatus(gameservers, editservers)
 
 	Log(c.InGreen("~ Orbiter is up on port 64991 ~"))
-	if err := http.ListenAndServe(":64991", nil); err != nil {
+	if err := http.ListenAndServe("127.0.0.1:64991", nil); err != nil {
 		Log(c.InRed("Failed to start Orbiter on port 64991: " + err.Error()))
 		os.Exit(1)
 	}

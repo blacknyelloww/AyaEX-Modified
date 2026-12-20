@@ -30,7 +30,7 @@ grep -n "^ORIGIN=" "$ROOT/Site/.env"
 
 # Aya.Server may only reach allowlisted hosts: swap the public domain entry
 # (the localhost entries stay) in the RCC proxy's arguments
-proxy_env="$ROOT/../MercuryRCC/Proxy/.env"
+proxy_env="$ROOT/AyaEX-MercuryRCC/Proxy/.env"
 if [[ -f "$proxy_env" ]]; then
 	python3 - "$proxy_env" "$host" "$origin" <<'EOF'
 import re, sys
@@ -64,7 +64,7 @@ def fix(match):
     return "RCC_ARGS=" + " ".join(out)
 open(path, "w").write(re.sub(r"^RCC_ARGS=(.*)$", fix, text, flags=re.M))
 EOF
-	echo "Updated the Aya.Server host allowlist; restart the RCC services (MercuryRCC/stop.sh, run.sh) to apply it."
+	echo "Updated the Aya.Server host allowlist; restart the RCC services (AyaEX-MercuryRCC/stop.sh, run.sh) to apply it."
 fi
 
 if ((restart)); then

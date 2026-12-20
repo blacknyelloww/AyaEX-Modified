@@ -1,13 +1,12 @@
 // Recovery phrase sign-in on the server (lib/phrase.ts has the browser side):
-// one-time challenges for keys to sign, setting an account's key, and the
-// admin switch that ends password sign-in after the migration period.
+// one-time challenges for keys to sign and setting an account's key.
 
 import { timingSafeEqual } from "node:crypto"
 import { ed25519 } from "@noble/curves/ed25519.js"
 import { hexToBytes } from "@noble/hashes/utils.js"
 import { error } from "@sveltejs/kit"
 import { challengeMessage, type Purpose } from "$lib/phrase"
-import { db, Record, type RecordId } from "$lib/server/surreal"
+import { db, Record } from "$lib/server/surreal"
 
 export const publicKeyTest = /^[0-9a-f]{64}$/
 const signatureTest = /^[0-9a-f]{128}$/
@@ -134,51 +133,4 @@ export async function setKey(
 		if ((e as Error).message.includes("userAuthKey")) taken()
 		throw e
 	}
-}
-
-/** Whether accounts without a phrase can still sign in with their password, to make one */
-export async function passwordSignIn() {
-	const [enabled] = await db.query<(boolean | null)[]>(
-		"SELECT VALUE passwordSignIn FROM ONLY stuff:auth"
-	)
-	return enabled !== false
-}
-
-/** How far the move to phrases has got, for the admin panel */
-export async function migrationStatus() {
-	const [status] = await db.query<
-		{
-			passwordSignIn: boolean
-			ended: Date | null
-			total: number
-			withPhrase: number
-			withoutPhrase: string[]
-		}[]
-	>(
-		`{
-			passwordSignIn: (SELECT VALUE passwordSignIn FROM ONLY stuff:auth) != false,
-			ended: (SELECT VALUE passwordsEnded FROM ONLY stuff:auth),
-			total: count(SELECT 1 FROM user),
-			withPhrase: count(SELECT 1 FROM user WHERE !!authKey),
-			# (not authKey = NONE: that asks the authKey index, which leaves out NONE)
-			withoutPhrase: (SELECT username, created FROM user WHERE !authKey ORDER BY created DESC).username,
-		}`
-	)
-	return status
-}
-
-/**
- * Ends password sign-in for good: deletes every remaining password. Accounts
- * without a phrase then need a reset code from an administrator.
- * @returns How many passwords were deleted.
- */
-export async function endPasswordSignIn(admin: RecordId<"user">) {
-	const [, , deleted] = await db.query<number[]>(
-		`UPSERT stuff:auth SET passwordSignIn = false, passwordsEnded = time::now();
-		LET $deleted = count(UPDATE user SET hashedPassword = NONE WHERE hashedPassword != NONE);
-		$deleted;
-		fn::auditLog("Administration", string::concat("End password sign-in (", <string>$deleted, " passwords deleted)"), $admin);`,
-		{ admin }
-	)
-	return deleted
 }

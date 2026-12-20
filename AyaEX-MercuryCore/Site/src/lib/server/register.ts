@@ -1,6 +1,5 @@
-// Account registration with a recovery phrase (lib/phrase.ts): checking the
-// details first, so problems show before the player writes their phrase
-// down, then creating the account with the phrase's public key.
+// Account registration: checking details first, then creating the account
+// with its password hash.
 
 import { error } from "@sveltejs/kit"
 import { type } from "arktype"
@@ -94,9 +93,10 @@ export async function checkDetails({
 	// open registration needs no invite, but one still puts you in the invite tree
 	if (registration === "open" && !regkey) return { initial, discord: {} }
 
-	const matched = regkey?.match(prefixRegex)
-	if (!matched || regkey.length > 200)
+	if (!regkey || regkey.length > 200)
 		return fail("regkey", "That invite code isn't right")
+	const matched = regkey.match(prefixRegex)
+	if (!matched) return fail("regkey", "That invite code isn't right")
 	const key = Record("regKey", matched[1])
 	const [[check]] = await db.query<
 		{
@@ -115,12 +115,12 @@ export async function checkDetails({
 	return { initial, key, discord: check }
 }
 
-/** Creates an account that signs in with the given phrase key */
+/** Creates an account that signs in with the given password hash */
 export async function createAccount(
 	f: typeof fetch,
 	details: Details,
 	checked: Exclude<Checked, { errors: object }>,
-	publicKey: string
+	hashedPassword: string
 ) {
 	const { username, email } = details
 	let user: RecordId<"user">
@@ -134,11 +134,14 @@ export async function createAccount(
 			// the first account is the administrator and needs no invite: if
 			// another one got there first, this one isn't the first any more
 			if (checked.initial && (await accountRegistered()))
-				error(409, "Someone else just made the first account. Try again.")
+				error(
+					409,
+					"Someone else just made the first account. Try again."
+				)
 			return db.query<RecordId<"user">[]>(createUserQuery, {
 				username,
 				email: (config.Registration.Emails && email) || "",
-				authKey: publicKey,
+				hashedPassword,
 				permissionLevel: checked.initial ? 5 : 1,
 				bodyColours: config.DefaultBodyColors,
 				key: checked.key,

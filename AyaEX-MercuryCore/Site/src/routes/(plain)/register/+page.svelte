@@ -3,17 +3,28 @@
 	import { goto } from "$app/navigation"
 	import { page } from "$app/state"
 	import Head from "$components/Head.svelte"
-	import PhraseMaker from "$components/PhraseMaker.svelte"
-	import { answer, authApi } from "$lib/authClient"
+	import { authApi } from "$lib/authClient"
+	import {
+		passwordError,
+		passwordMaxLength,
+		passwordMinLength,
+	} from "$lib/password"
 	import { Pow } from "$lib/powClient.svelte"
 	import LoginShell from "../LoginShell.svelte"
 
 	const { data } = $props()
 
-	type Errors = { username?: string; email?: string; regkey?: string }
+	type Errors = {
+		username?: string
+		email?: string
+		regkey?: string
+		password?: string
+		confirmation?: string
+	}
+	type DetailField = "username" | "email" | "regkey"
 
 	// the proof of work that keeps bots out, solved in the background while
-	// the details and the phrase are filled in
+	// registration details and a password are entered
 	const pow = new Pow("register")
 	let checking = $state(false)
 
@@ -33,7 +44,9 @@
 		regkey: params.get("invite") || ""
 	})
 	let errors: Errors = $state({})
-	let step: "details" | "phrase" = $state("details")
+	let step: "details" | "password" = $state("details")
+	let password = $state("")
+	let confirmation = $state("")
 	let busy = $state(false)
 	let error = $state("")
 
@@ -47,42 +60,62 @@
 				details
 			)
 			errors = result.errors || {}
-			if (!result.errors) step = "phrase"
+			if (!result.errors) {
+				password = ""
+				confirmation = ""
+				step = "password"
+			}
 		} catch (e) {
 			error = (e as Error).message
 		}
 		busy = false
 	}
 
-	/** Sends the registration with its proof of work, and a new proof once
-	 * if the site refused that one (it expired, or the site restarted) */
-	async function send(phrase: string, retry = true): Promise<{ errors?: Errors }> {
+	/** Sends the registration with its password and proof of work, and a new
+	 * proof once if the site refused that one (it expired, or the site restarted) */
+	async function send(
+		password: string,
+		retry = true
+	): Promise<{ errors?: Errors }> {
 		checking = pow.status !== "ready" && pow.status !== "off"
 		const proof = await pow.proof().finally(() => (checking = false))
 		try {
 			return await authApi<{ errors?: Errors }>("register", {
 				...details,
-				...(await answer(phrase, "register")),
+				password,
 				powToken: proof?.token,
 				powNonce: proof?.nonce
 			})
 		} catch (e) {
 			if (!retry || (e as { status?: number }).status !== 428) throw e
 			pow.start()
-			return await send(phrase, false)
+			return await send(password, false)
 		}
 	}
 
-	async function create(phrase: string) {
+	async function create(e: SubmitEvent) {
+		e.preventDefault()
+		const passwordIssue = passwordError(password)
+		const confirmationIssue =
+			password === confirmation ? undefined : "Passwords do not match"
+		errors = {
+			...errors,
+			password: passwordIssue,
+			confirmation: confirmationIssue
+		}
+		if (passwordIssue || confirmationIssue) return
+
 		busy = true
 		error = ""
 		try {
-			const result = await send(phrase)
+			const result = await send(password)
 			if (result.errors) {
 				// e.g. someone took the username meanwhile
 				errors = result.errors
-				step = "details"
-				pow.start() // each proof works once
+				if (errors.username || errors.email || errors.regkey) {
+					step = "details"
+					pow.start() // each proof works once
+				}
 			} else await goto("/home", { invalidateAll: true })
 		} catch (e) {
 			error = (e as Error).message
@@ -98,7 +131,7 @@
 	description="Create a {data.siteName} account." />
 
 {#snippet field(
-	name: keyof Errors,
+	name: DetailField,
 	label: string,
 	placeholder: string,
 	autocomplete: import("svelte/elements").FullAutoFill = "off",
@@ -118,7 +151,7 @@
 	</label>
 {/snippet}
 
-<LoginShell mark={step === "phrase" ? "phrase" : "register"}>
+<LoginShell mark="register">
 	{#if step === "details"}
 		{#if data.users}
 			<h1>Register</h1>
@@ -137,8 +170,6 @@
 			{/if}
 			{#if data.users && data.mode === "invite"}
 				{@render field("regkey", "Invite code", `${data.prefix}1nv1t3c0d3`)}
-			{:else if data.users}
-				{@render field("regkey", "Invite code (optional)", `${data.prefix}1nv1t3c0d3`, "off", false)}
 			{/if}
 			{#if error}
 				<p class="text-sm text-red-400 pb-3">{error}</p>
@@ -154,7 +185,47 @@
 		</form>
 		{/if}
 	{:else}
-		<PhraseMaker title action="Create account" {busy} {error} oncomplete={create} />
+		<h1>Create a password</h1>
+		<p class="grey-text pt-2">
+			Use this password with your username to sign in. An administrator can
+			reset it if you forget it.
+		</p>
+		<form class="pt-6" onsubmit={create}>
+			<label class="block pb-5">
+				<span class="block pb-2">Password</span>
+				<input
+					bind:value={password}
+					type="password"
+					autocomplete="new-password"
+					minlength={passwordMinLength}
+					maxlength={passwordMaxLength}
+					required />
+				{#if errors.password}
+					<small class="block text-red-400 pt-1">{errors.password}</small>
+				{/if}
+			</label>
+			<label class="block pb-5">
+				<span class="block pb-2">Confirm password</span>
+				<input
+					bind:value={confirmation}
+					type="password"
+					autocomplete="new-password"
+					minlength={passwordMinLength}
+					maxlength={passwordMaxLength}
+					required />
+				{#if errors.confirmation}
+					<small class="block text-red-400 pt-1">
+						{errors.confirmation}
+					</small>
+				{/if}
+			</label>
+			{#if error}
+				<p class="text-sm text-red-400 pb-3">{error}</p>
+			{/if}
+			<button class="btn btn-primary w-full" disabled={!ready || busy}>
+				{busy ? "Creating account..." : "Create account"}
+			</button>
+		</form>
 		{#if checking}
 			<p class="text-sm grey-text pt-3">
 				Making sure you're not a bot... {Math.floor(pow.progress * 100)}%
@@ -164,7 +235,12 @@
 			type="button"
 			class="change"
 			disabled={busy}
-			onclick={() => (step = "details")}>
+			onclick={() => {
+				step = "details"
+				password = ""
+				confirmation = ""
+				errors = {}
+			}}>
 			Change details
 		</button>
 	{/if}

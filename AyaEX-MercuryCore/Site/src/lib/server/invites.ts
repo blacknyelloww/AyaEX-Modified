@@ -38,7 +38,7 @@ export const settingsSchema = type({
 export type InviteSettings = typeof settingsSchema.infer
 
 export const defaultSettings: InviteSettings = Object.freeze({
-	registration: config.Registration.Keys.Enabled ? "invite" : "open",
+	registration: "open",
 	purchases: false,
 	price: 25,
 	perUserWeekly: 1,

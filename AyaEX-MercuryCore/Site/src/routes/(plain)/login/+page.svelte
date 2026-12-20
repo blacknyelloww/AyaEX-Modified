@@ -13,7 +13,6 @@
 	const { data } = $props()
 
 	let formData = $derived(superForm(data.form))
-	let { errors } = $derived(formData)
 
 	// the forms below need JavaScript, so wait for it before allowing submits
 	let ready = $state(false)
@@ -48,45 +47,45 @@
 	{#if data.users}
 		<h1>Log in</h1>
 
-		<form onsubmit={signIn}>
-			<PhraseEntry bind:phrase autofocus />
-			{#if error}
-				<p class="text-sm text-red-400 pb-3">{error}</p>
-			{/if}
-			<button class="btn btn-primary w-full" disabled={!ready || busy || !validPhrase(phrase)}>
-				{busy ? "Signing in..." : "Log in"}
-			</button>
-		</form>
+		<Form {formData} action="?/password" class="pt-6" submit="Log in">
+			<Input
+				{formData}
+				column
+				autocomplete="username"
+				name="username"
+				label="Username"
+				placeholder="Username" />
+			<Input
+				{formData}
+				column
+				autocomplete="current-password"
+				name="password"
+				label="Password"
+				type="password"
+				placeholder={"•".repeat(18)} />
+		</Form>
 
 		<ul class="links">
-			<li><a href="/recover/code">Lost your phrase?</a></li>
 			{#if data.apply}
 				<li><a href="/apply">Apply to join</a></li>
 			{/if}
 		</ul>
 
-		{#if data.passwordSignIn}
-			<details class="legacy" open={!!($errors.username || $errors.password)}>
-				<summary>Still using a password?</summary>
-				<Form {formData} action="?/password" class="pt-3" submit="Log in with password">
-					<Input
-						{formData}
-						column
-						autocomplete="username"
-						name="username"
-						label="Username"
-						placeholder="Username" />
-					<Input
-						{formData}
-						column
-						autocomplete="current-password"
-						name="password"
-						label="Password"
-						type="password"
-						placeholder={"•".repeat(18)} />
-				</Form>
-			</details>
-		{/if}
+		<details class="legacy">
+			<summary>Sign in with a recovery phrase</summary>
+			<form class="pt-3" onsubmit={signIn}>
+				<PhraseEntry bind:phrase />
+				{#if error}
+					<p class="text-sm text-red-400 pb-3">{error}</p>
+				{/if}
+				<button
+					class="btn btn-primary w-full"
+					disabled={!ready || busy || !validPhrase(phrase)}>
+					{busy ? "Signing in..." : "Sign in with phrase"}
+				</button>
+			</form>
+			<p class="text-sm pt-3"><a href="/recover/code">Lost your phrase?</a></p>
+		</details>
 	{:else}
 		<h1>No accounts yet</h1>
 		<p>
@@ -106,7 +105,7 @@
 		font-size: 0.875rem;
 	}
 
-	/* a third link, which opens */
+	/* the legacy phrase sign-in */
 	.legacy {
 		margin-top: 0.5rem;
 		& summary {

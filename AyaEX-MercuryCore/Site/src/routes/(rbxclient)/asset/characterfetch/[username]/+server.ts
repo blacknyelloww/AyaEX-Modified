@@ -1,8 +1,8 @@
 import { error } from "@sveltejs/kit"
+import { requireAssetAccess } from "$lib/server/assetAuth"
 import { renderOrigin } from "$lib/server/origin"
 import { db } from "$lib/server/surreal"
 import userQuery from "./user.surql"
-import { requireAssetAccess } from "$lib/server/assetAuth"
 
 type User = {
 	bodyColours: {
@@ -23,9 +23,10 @@ export async function GET({ params, locals, request }) {
 	const [[user]] = await db.query<User[][]>(userQuery, { username })
 	if (!user) error(404, "User not found")
 
-	// the version parameter stops long-lived Aya.Server processes (renders,
+	// the versioned path stops long-lived Aya.Server processes (renders,
 	// gameservers) reusing body colours cached from an earlier fetch
-	let charApp = `${renderOrigin()}/asset/bodycolors?username=${encodeURIComponent(username)}&v=${Date.now()}`
+	const version = Date.now()
+	let charApp = `${renderOrigin()}/asset/bodycolors/${encodeURIComponent(username)}/${version}?v=${version}`
 	for (const asset of user.wearing)
 		charApp += `;${renderOrigin()}/asset?id=${asset}`
 

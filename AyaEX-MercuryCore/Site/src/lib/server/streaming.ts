@@ -97,7 +97,7 @@ export async function streamingAllowed(account: string, place: number) {
 /** The account signed in with a session, if it may be in a place's room */
 async function player(session: string, place: number) {
 	const { user } = await validateSessionToken(session)
-	if (user?.hasPhrase && (await streamingAllowed(user.id, place))) return user
+	if (user && (await streamingAllowed(user.id, place))) return user
 }
 
 function sessionCookie(request: Request) {

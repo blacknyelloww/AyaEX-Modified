@@ -12,9 +12,18 @@ mkdir -p "$ROOT/logs"
 start() {
 	local name="$1"
 	local -a cmd=("./$name")
-	if [[ -f "$ROOT/logs/$name.pid" ]] && kill -0 "$(cat "$ROOT/logs/$name.pid")" 2>/dev/null; then
-		echo "$name is already running (pid $(cat "$ROOT/logs/$name.pid"))"
-		return
+	local pidfile="$ROOT/logs/$name.pid" pid cwd args
+	if [[ -f "$pidfile" ]]; then
+		pid="$(cat "$pidfile")"
+		if [[ -r "/proc/$pid/cmdline" ]]; then
+			cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null || true)"
+			args="$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null || true)"
+			if [[ "$cwd" == "$ROOT/$name" && "$args" == *"$name"* ]]; then
+				echo "$name is already running (pid $pid)"
+				return
+			fi
+		fi
+		rm -f "$pidfile"
 	fi
 	if [[ "$name" == "Proxy" && -z "${DISPLAY:-}" ]]; then
 		if ! command -v xvfb-run >/dev/null 2>&1; then

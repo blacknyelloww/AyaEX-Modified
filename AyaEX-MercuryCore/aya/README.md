@@ -6,45 +6,50 @@ This branch runs Mercury Core with Aya as its client stack:
   `/runtime?apptype=player&joinScriptUrl=/game/join/aya?ticket=…` when a user
   presses Play.
 - **Gameservers and thumbnails**: native Linux `Aya.Server` processes, driven
-  over RCC SOAP by the Orbiter and RCC proxy from `../MercuryRCC` (branch `aya`).
+  over RCC SOAP by the Orbiter and RCC proxy from `AyaEX-MercuryRCC/`.
 
-Everything is served from `http://localhost:8010` for a local setup. localhost
-is a secure context, so the multithreaded Player works over plain HTTP. In
-GitHub Codespaces, run `aya/setup-codespaces.sh` to configure and use the
-forwarded HTTPS address instead. When configured RCC and an Aya.Server runtime
-are present, this also starts the RCC proxy and Orbiter for avatar renders and
-game hosting.
+Everything is served through Caddy on port 8010. In Codespaces, Caddy listens
+on the forwarded interface and this checkout uses the Codespaces HTTPS
+forwarded hostname as its Site origin; open port 8010 from the Ports tab (the
+forward remains private). On a local host, use `http://localhost:8010`. For a
+Cloudflare deployment, run `aya/set-domain.sh https://kwi.us.ci` and route the
+tunnel hostname to `http://127.0.0.1:8010`. The Player's game WebSocket is
+proxied through the same hostname. Do not publish the RCC, Orbiter, or
+Aya.Server control ports.
 
-### Running in Codespaces
+### Preparing the services
 
-The Codespaces setup starts the Site, database and Economy, but avatar and
-clothing renders need the RCC proxy and a display server. Download and verify
-the x64 `AyaEX-Server-linux-x64` archive from the
-[AyaEX releases](https://github.com/AyaEX-PUBLIC/AyaEX/releases), then unpack
-it under `AyaEX-MercuryRCC/.runtime/aya-dev`. Install `xvfb`, `xauth`, and the
-Linux OpenGL/PulseAudio runtime libraries if they are not already installed.
+The Site, database and Economy run in Docker Compose. Game hosting and avatar
+renders additionally need the native Aya.Server runtime, which is not included
+in this checkout. Obtain a compatible server archive from the project's
+[AyaEX releases](https://github.com/AyaEX-PUBLIC/AyaEX/releases), verify it,
+and unpack it under `AyaEX-MercuryRCC/.runtime/aya-dev`. Install `xvfb`,
+`xauth`, and the Linux OpenGL/PulseAudio runtime libraries if they are not
+already installed.
 
-Set `RCC_RENDER_ORIGIN=http://localhost:8010` and a private `ASSET_KEY` in
-`Site/.env`. Configure `AyaEX-MercuryRCC/Proxy/.env` with the Site's `RCC_KEY`,
-the same `ASSET_KEY` as `--httpAccessKey`, and `RCC_EXE` pointing to
-`.runtime/aya-dev/build/x64-linux-rel/bin/Aya.Server`. Its `RCC_ARGS` content
-path should be `.runtime/aya-dev/client/resources/content`, with `localhost:8010`
-in the HTTP allowlists. Then run `AyaEX-MercuryRCC/run.sh`; it uses the current
-desktop display or starts a virtual display with `xvfb-run` on headless hosts.
-The RCC proxy is required for renders; the Orbiter is used for gameserver
-hosting.
+Copy `Site/.env.example` to `Site/.env`, and set distinct random values for
+`RCC_KEY`, `GAMESERVER_KEY`, and `ASSET_KEY`. Copy the RCC and Orbiter examples
+to their `.env` files; use matching keys across the Site, Proxy, and Orbiter.
+Set `RCC_EXE` to the absolute path of
+`AyaEX-MercuryRCC/.runtime/aya-dev/build/x64-linux-rel/bin/Aya.Server` and
+`--contentPath` to the absolute path of
+`AyaEX-MercuryRCC/.runtime/aya-dev/client/resources/content`. Keep internal
+service URLs on `127.0.0.1`. Then run `AyaEX-MercuryRCC/run.sh`; it uses the
+current desktop display or starts a virtual display with `xvfb-run` on
+headless hosts. The RCC proxy is required for renders; the Orbiter is used for
+gameserver hosting.
 
 ## Layout
 
 | Port | Service |
 | --- | --- |
-| 8010 | Caddy (`Caddyfile.aya`): Site, `/runtime`, `/gameserver/{placeId}` (WebSocket), `/orbiter/{placeId}` (SSE), `/streaming/ws` (WebSocket) |
-| 4443 | Site (docker, host network), public requests with a 1MB body limit |
+| 8010 | Caddy (`Caddyfile.aya`, loopback only): Site, `/runtime`, `/gameserver/{placeId}` (WebSocket), `/orbiter/{placeId}` (SSE), `/streaming/ws` (WebSocket); Cloudflare Tunnel origin |
+| 4443 | Site (loopback only), public requests with a 1MB body limit |
 | 4444 | StreamingFrame signaling relay, in the Site process (127.0.0.1 only) |
-| 4445 | Upload-only Site instance (docker, host network), reached only through Caddy's upload routes |
+| 4445 | Upload-only Site instance (loopback only), reached only through Caddy's upload routes |
 | 8000, 2009 | SurrealDB, Economy (docker, bound to 127.0.0.1; the Economy only takes the Site's key) |
-| 64990 | RCC proxy (native, `../MercuryRCC/Proxy`) |
-| 64991, 64992 | Orbiter private and public APIs (native, `../MercuryRCC/Orbiter`) |
+| 64990 | RCC proxy (native, loopback only) |
+| 64991, 64992 | Orbiter private and public APIs (native, loopback only; public game traffic goes through Caddy) |
 | 64989+ | Aya.Server SOAP ports, one process per hosted game plus a render process |
 | 10000–34999 | Aya.Server game ports (`10000 + placeId % 25000`), reached only through the Orbiter |
 
@@ -53,12 +58,58 @@ hosting.
 ```bash
 aya/setup-data.sh                    # loadscripts, render scripts, signing key, stable client into data/
 docker compose up -d --build         # database, economy, site, site-uploads, caddy
-../MercuryRCC/run.sh                 # RCC proxy + Orbiter (run from a desktop session)
-../MercuryRCC/stop.sh                # stop them and their Aya.Server processes
+AyaEX-MercuryRCC/run.sh              # RCC proxy + Orbiter
+AyaEX-MercuryRCC/stop.sh             # stop them and their Aya.Server processes
 ```
 
 The proxy must run where `DISPLAY` is set: thumbnail renders create a hidden
-OpenGL window. Logs are in `../MercuryRCC/logs/`.
+OpenGL window. Logs are in `AyaEX-MercuryRCC/logs/`.
+
+### Cloudflare Tunnel
+
+On the host running this Compose stack, install `cloudflared`, authenticate,
+create a named tunnel, and add its DNS route:
+
+```sh
+cloudflared tunnel login
+cloudflared tunnel create kawaii-2016
+cloudflared tunnel route dns kawaii-2016 kwi.us.ci
+```
+
+Copy `deploy/cloudflared.yml.example` to
+`~/.cloudflared/config.yml`, replacing the tunnel UUID and credentials-file
+path with the values created above. Then run `cloudflared tunnel run kawaii-2016`.
+The origin is `http://127.0.0.1:8010`; Cloudflare provides
+external HTTPS and WebSocket transport. No inbound ports need to be opened for
+players. Keep ports `64989+` (RCC SOAP), `64990` (RCC proxy), `64991-64992`
+(Orbiter), and `10000-63999` (engine/game/edit traffic) blocked from the
+Internet. Players join through `wss://kwi.us.ci/gameserver/{placeId}`.
+Never put the tunnel credentials JSON in this repository.
+
+For a token-based tunnel in Docker Compose, set `CLOUDFLARE_TUNNEL_TOKEN` in
+`Site/.env`, configure the tunnel's public hostname in Cloudflare to forward to
+`http://127.0.0.1:8010`, then run this from `AyaEX-MercuryCore/`:
+
+```sh
+docker compose --env-file Site/.env --profile cloudflare up -d cloudflared
+```
+
+The token is passed only to `cloudflared`, not the Site containers. The profile
+is optional, so normal `docker compose up` does not start the tunnel.
+
+### Codespaces preview
+
+The Codespaces port-forward URL is private and requires GitHub authentication.
+Open port 8010 from the Codespaces **Ports** tab rather than using
+`localhost:8010` in a browser on your own computer. To print this Codespace's
+forwarded URL:
+
+```sh
+printf 'https://%s-8010.%s\n' "$CODESPACE_NAME" "$GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"
+```
+
+The site, database, and economy services should remain private; only port 8010
+needs to be forwarded for the website preview.
 
 Paths that compose expects (override with environment variables):
 
@@ -401,7 +452,7 @@ they join, so changing it doesn't restart a running server.
   plus the `token` in its map URL), the place's owner and moderators. The host
   script from `/game/{id}/serve` carries the place's server ticket and that
   token, so only the Orbiter gets it (`GAMESERVER_KEY`, the same in
-  `Site/.env` and `../MercuryRCC/Orbiter/.env`).
+  `Site/.env` and `AyaEX-MercuryRCC/Orbiter/.env`).
 
 ## Place owners
 

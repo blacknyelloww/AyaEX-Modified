@@ -3,16 +3,14 @@ import { type } from "arktype"
 import { cookieName, cookieOptions, createSession } from "$lib/server/auth"
 import formError from "$lib/server/formError"
 import { inviteSettings } from "$lib/server/invites"
-import { passwordSignIn } from "$lib/server/phrase"
 import { accountRegistered } from "$lib/server/register"
 import { db, type RecordId } from "$lib/server/surreal"
 import { arktype, superValidate } from "$lib/server/validate"
 import { usernameTest } from "$lib/typeTests"
 import userQuery from "./user.surql"
 
-// Accounts sign in with their recovery phrase (/api/auth). Until an
-// administrator ends password sign-in, accounts without a phrase can sign in
-// with their password once, to make one (the hooks send them to /migrate).
+// Password sign-in is primary. Recovery phrases remain available for
+// accounts created before password registration was introduced.
 const schema = type({
 	username: usernameTest,
 	password: "1 <= string <= 6969",
@@ -21,7 +19,6 @@ const schema = type({
 export const load = async () => ({
 	form: await superValidate(arktype(schema)),
 	users: await accountRegistered(),
-	passwordSignIn: await passwordSignIn(),
 	apply: await inviteSettings().then(
 		s => s.applications && s.registration === "invite"
 	),
@@ -40,15 +37,6 @@ actions.password = async ({ cookies, request }) => {
 
 	const { username, password } = form.data
 	form.data.password = ""
-
-	if (!(await passwordSignIn()))
-		return formError(
-			form,
-			["password"],
-			[
-				"Password sign-in has ended. Ask an administrator for a reset code.",
-			]
-		)
 
 	const now = Date.now()
 	for (const [name, f] of failures) if (f.until < now) failures.delete(name)
@@ -90,5 +78,5 @@ actions.password = async ({ cookies, request }) => {
 
 	cookies.set(cookieName, await createSession(user.id), cookieOptions)
 
-	redirect(302, "/migrate")
+	redirect(302, "/home")
 }

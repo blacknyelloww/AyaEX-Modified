@@ -5,8 +5,8 @@
 # the natively running Orbiter (64991/64992) and RCC proxy (64990), which
 # manage native Aya.Server gameservers. See aya/README.md.
 
-# The Site listens twice: the public instance on 4443 has a 1MB body limit,
-# and the upload-only instance on 4445 accepts the larger place/asset bodies.
+# The Site listens twice on loopback: the instance on 4443 has a 1MB body
+# limit, and the upload-only instance on 4445 accepts larger place/asset bodies.
 # Caddy routes only the upload paths to 4445; both instances share the data
 # volume and database. See Site/src/lib/server/requestLimits.ts.
 x-site: &site
@@ -59,6 +59,7 @@ services:
     site:
         <<: *site
         environment:
+            HOST: 127.0.0.1
             # Keep this in step with Site/.env.example. Env vars from the
             # compose file override Site/.env, so an old 1G value can't sneak
             # back in after an upgrade.
@@ -70,10 +71,13 @@ services:
             # the StreamingFrame signaling relay (Site lib/server/streaming.ts),
             # on 127.0.0.1; Caddyfile.aya proxies /streaming/ws to it
             STREAMING_PORT: 4444
+            # The tunnel token shares Site/.env but must not be passed to Site.
+            CLOUDFLARE_TUNNEL_TOKEN: ""
 
     site-uploads:
         <<: *site
         environment:
+            HOST: 127.0.0.1
             # Caddy is the only way in; it routes the upload paths here
             PORT: 4445
             UPLOAD_ONLY: "1"
@@ -82,6 +86,7 @@ services:
             AYA_ASSET_FALLBACK_URL: ${AYA_ASSET_FALLBACK_URL-http://localhost:8005}
             # this instance doesn't start the relay
             STREAMING_PORT: 4444
+            CLOUDFLARE_TUNNEL_TOKEN: ""
 
     caddy:
         # Standard Caddy plus the rate-limit module (deploy/Caddy.Dockerfile);
@@ -102,6 +107,17 @@ services:
         depends_on:
             - site
             - site-uploads
+
+    cloudflared:
+        image: cloudflare/cloudflared:latest
+        profiles: [cloudflare]
+        network_mode: host
+        restart: unless-stopped
+        command: tunnel --no-autoupdate run
+        environment:
+            TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+        depends_on:
+            - caddy
 
     # Discord bot handing out registration keys (DiscordBot/README.md).
     # Fill in DiscordBot/.env, then: docker compose --profile discord up -d --build discordbot

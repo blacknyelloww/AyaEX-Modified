@@ -3,9 +3,9 @@
 
 export default {
 	Name: "Kawaii",
-	Domain: "obscure-meme-qvgqv9647prv295j7-8010.app.github.dev",
-	DomainInsecure: "obscure-meme-qvgqv9647prv295j7-8010.app.github.dev",
-	RCCServiceProxyURL: "http://localhost:64990",
+	Domain: "kwi.us.ci",
+	DomainInsecure: "kwi.us.ci",
+	RCCServiceProxyURL: "http://127.0.0.1:64990",
 	LauncherURI: "mercury-launcher:",
 	WebPlayerURL: "/runtime?apptype=player",
 	CurrencySymbol: "屌",
@@ -13,7 +13,7 @@ export default {
 
 	Database: {
 		AutoStart: false,
-		Domain: "localhost:8000",
+		Domain: "127.0.0.1:8000",
 	},
 
 	Economy: {
@@ -21,7 +21,7 @@ export default {
 	},
 
 	Orbiter: {
-		PrivateURL: "http://localhost:64991",
+		PrivateURL: "http://127.0.0.1:64991",
 		PublicURL: "/orbiter", // path on the Site (Caddy proxies it), works from any address
 	},
 

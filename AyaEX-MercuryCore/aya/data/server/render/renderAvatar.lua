@@ -1,11 +1,19 @@
 -- Aya render script (plain Lua 5.1). The Site substitutes _BASE_URL, _PING_URL,
--- _RENDER_TYPE, _ASSET_ID and _AVATAR_RIG. Mirrors tp-link-extender/2013 Render + Modules/Render.
+-- _RENDER_TYPE, _ASSET_ID, _AVATAR_RIG and the _BODY_* colors.
 local baseUrl = _BASE_URL
 local pingUrl = _PING_URL
 local renderType = _RENDER_TYPE
 local assetId = _ASSET_ID
 -- the user's avatar type, R6 or R15 (Site lib/rigTypes.ts)
 local avatarRig = _AVATAR_RIG
+local bodyColours = {
+	Head = _BODY_HEAD,
+	LeftArm = _BODY_LEFT_ARM,
+	LeftLeg = _BODY_LEFT_LEG,
+	RightArm = _BODY_RIGHT_ARM,
+	RightLeg = _BODY_RIGHT_LEG,
+	Torso = _BODY_TORSO,
+}
 
 local ContentProvider = game:GetService("ContentProvider")
 local InsertService = game:GetService("InsertService")
@@ -27,6 +35,22 @@ local function upload(result)
 	end
 end
 
+local function applyBodyColours(character)
+	-- Apply saved colors after the remote appearance load to avoid relying on its BodyColors asset.
+	local colours = character:FindFirstChildOfClass("BodyColors")
+	if not colours then
+		colours = Instance.new("BodyColors")
+		colours.Name = "Body Colors"
+	end
+	colours.HeadColor = BrickColor.new(bodyColours.Head)
+	colours.LeftArmColor = BrickColor.new(bodyColours.LeftArm)
+	colours.LeftLegColor = BrickColor.new(bodyColours.LeftLeg)
+	colours.RightArmColor = BrickColor.new(bodyColours.RightArm)
+	colours.RightLegColor = BrickColor.new(bodyColours.RightLeg)
+	colours.TorsoColor = BrickColor.new(bodyColours.Torso)
+	colours.Parent = character
+end
+
 local ok, err = pcall(function()
 	ContentProvider:SetBaseUrl("http://" .. baseUrl .. "/")
 	InsertService:SetAssetUrl("http://" .. baseUrl .. "/asset?id=%d")
@@ -46,12 +70,26 @@ local function setupAvatar(appearancePath)
 	-- Aya picks the rig from the ayaRig parameter
 	local rig = avatarRig and "?ayaRig=" .. avatarRig or ""
 	player.CharacterAppearance = "http://" .. baseUrl .. appearancePath .. assetId .. rig
+	local appearanceLoaded = false
+	local appearanceConnection = player.CharacterAppearanceLoaded:connect(function()
+		appearanceLoaded = true
+	end)
 	player:LoadCharacter(false)
+
+	local appearanceDeadline = tick() + 15
+	while not appearanceLoaded and tick() < appearanceDeadline do
+		wait(0.1)
+	end
+	appearanceConnection:disconnect()
+	if not appearanceLoaded then
+		error("Timed out waiting for character appearance")
+	end
 
 	local character = player.Character
 	if not character then
 		return nil, nil
 	end
+	applyBodyColours(character)
 
 	-- raise the right arm if the character holds gear
 	local backpack = player:FindFirstChild("Backpack")

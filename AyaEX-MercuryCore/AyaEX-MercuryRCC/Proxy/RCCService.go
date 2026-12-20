@@ -172,7 +172,7 @@ func (i *rccInstance) runNative() {
 	}
 	defer stdin.Close()
 
-	Log(c.InPurple(fmt.Sprintf("Starting %s instance: %s %s", i.kind, exe, strings.Join(args, " "))))
+	Log(c.InPurple(fmt.Sprintf("Starting %s instance: %s on port %d", i.kind, exe, i.port)))
 	if err := cmd.Run(); err != nil {
 		fmt.Println(err)
 	}
@@ -1002,7 +1002,7 @@ func main() {
 		},
 	}
 
-	listener, err := net.Listen("tcp", ":"+strconv.Itoa(proxyListenerPort))
+	listener, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(proxyListenerPort)))
 	if err != nil {
 		Fatal(err, fmt.Sprintf("Failed to bind RCCService proxy port %d.", proxyListenerPort))
 	}

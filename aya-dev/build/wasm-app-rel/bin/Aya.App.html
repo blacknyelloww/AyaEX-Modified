@@ -64,15 +64,15 @@
       border: 0;
       border-radius: 999px;
       background: #27272a;
-      accent-color: #c74652;
+      accent-color: #c94d3b;
       overflow: hidden;
     }
     .aya-loader progress::-webkit-progress-bar { background: #27272a; }
-    .aya-loader progress::-webkit-progress-value { background: #c74652; }
-    .aya-loader progress::-moz-progress-bar { background: #c74652; }
+    .aya-loader progress::-webkit-progress-value { background: #c94d3b; }
+    .aya-loader progress::-moz-progress-bar { background: #c94d3b; }
     /* no value yet: a segment sliding along the bar */
     .aya-loader progress:indeterminate {
-      background: linear-gradient(90deg, #27272a 0 40%, #c74652 40% 60%, #27272a 60%) 0 0 / 250% 100%;
+      background: linear-gradient(90deg, #27272a 0 40%, #c94d3b 40% 60%, #27272a 60%) 0 0 / 250% 100%;
       animation: aya-loader-slide 1.4s linear infinite;
     }
     .aya-loader progress:indeterminate::-webkit-progress-bar { background: transparent; }
@@ -94,8 +94,8 @@
         --canvas: #18181a;
         --rail: #1d1d20;
         --rail-muted: #a2a2a9;
-        --accent: #c74652;
-        --accent-dark: #b53a45;
+        --accent: #c94d3b;
+        --accent-dark: #b84235;
         --danger: #f87171;
       }
 
@@ -310,7 +310,7 @@
       input:focus,
       select:focus {
         border-color: var(--accent);
-        box-shadow: 0 0 0 2px #c746523d;
+        box-shadow: 0 0 0 2px #c94d3b3d;
       }
 
       .version-lock {
@@ -589,7 +589,7 @@
       input:focus,
       select:focus {
         border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(196, 81, 26, 0.25);
+        box-shadow: 0 0 0 3px rgba(201, 77, 59, 0.25);
       }
 
       .version-lock {
@@ -861,8 +861,8 @@
         height: 42px;
         padding: 0 16px;
         color: #fff;
-        background: #c74652;
-        border: 1px solid #b53a45;
+        background: #c94d3b;
+        border: 1px solid #b84235;
         border-radius: 0;
         font: 600 14px/1 system-ui, sans-serif;
       }
@@ -999,19 +999,19 @@
       }
 
       .stream-share-actions button:focus-visible {
-        outline: 2px solid #c74652;
+        outline: 2px solid #c94d3b;
         outline-offset: 2px;
       }
 
       #stream-share-start {
-        border-color: #c74652;
-        background: #c74652;
+        border-color: #c94d3b;
+        background: #c94d3b;
         color: #fff;
       }
 
       #stream-share-start:hover:not(:disabled) {
-        border-color: #b53a45;
-        background: #b53a45;
+        border-color: #b84235;
+        background: #b84235;
       }
 
       #stream-share-start:disabled {
@@ -1154,7 +1154,7 @@
         --border-strong: #404045;
         --text: #fafafa;
         --muted: #a2a2a9;
-        --accent: #c74652;
+        --accent: #c94d3b;
         --accent-ink: #ffffff;
         --danger: #f87171;
         font-family: "Geist", system-ui, -apple-system, sans-serif;
@@ -1264,7 +1264,7 @@
       }
 
       #server-root input:hover, #server-root select:hover { border-color: var(--accent); }
-      #server-root input:focus, #server-root select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(196, 81, 26, 0.25); }
+      #server-root input:focus, #server-root select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(201, 77, 59, 0.25); }
       #server-root input[type="file"] { height: auto; padding: 10px; }
       #server-root input[type="file"]::file-selector-button{
         margin-right: 12px;
@@ -1277,7 +1277,7 @@
         cursor: pointer;
         transition: background 0.2s;
       }
-      #server-root input[type="file"]::file-selector-button:hover { background: #b53a45; }
+      #server-root input[type="file"]::file-selector-button:hover { background: #b84235; }
 
       #server-root .check{
         display: flex;
@@ -1300,7 +1300,7 @@
         font-weight: 600;
         transition: background 0.2s, transform 0.1s;
       }
-      #server-root button:hover { background: #b53a45; }
+      #server-root button:hover { background: #b84235; }
       #server-root button:active { transform: scale(0.98); }
       #server-root button:disabled { cursor: wait; opacity: 0.55; }
       #server-root #srv-error { color: var(--danger); font-size: 12.5px; }
@@ -2211,8 +2211,8 @@ window.ayaCrashReporter = (() => {
     .aya-report button { min-height: 38px; padding: 0 14px; border: 1px solid #2a2a2e; border-radius: 0; background: #1d1d20; color: #fafafa;
       font: 500 14px Geist, system-ui, sans-serif; cursor: pointer; }
     .aya-report button:hover { background: #222225; border-color: #404045; }
-    .aya-report button.is-primary { border-color: #c74652; background: #c74652; color: #fff; }
-    .aya-report button.is-primary:hover { border-color: #b53a45; background: #b53a45; }
+    .aya-report button.is-primary { border-color: #c94d3b; background: #c94d3b; color: #fff; }
+    .aya-report button.is-primary:hover { border-color: #b84235; background: #b84235; }
   `;
   const element = (tag, props = {}, children = []) => {
     const node = Object.assign(document.createElement(tag), props);
@@ -2537,12 +2537,12 @@ window.ayaFrameRateNotice = (() => {
   const styles = `
     .aya-fps-notice { position: fixed; z-index: 2147482500; left: 50%; top: 52px; transform: translateX(-50%);
       width: min(540px, calc(100vw - 32px)); box-sizing: border-box; padding: 14px 16px; border: 1px solid #2a2a2e;
-      border-left: 3px solid #c74652; background: #18181a; color: #fafafa; box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
+      border-left: 3px solid #c94d3b; background: #18181a; color: #fafafa; box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
       font: 14px/1.5 Geist, system-ui, sans-serif; }
     .aya-fps-notice strong { display: block; margin-bottom: 4px; font-size: 15px; }
     .aya-fps-notice p { margin: 0; color: #c9c9cf; }
-    .aya-fps-notice button { float: right; margin: 10px 0 0 12px; min-height: 32px; padding: 0 14px; border: 1px solid #c74652;
-      border-radius: 0; background: #c74652; color: #fff; font: 500 14px Geist, system-ui, sans-serif; cursor: pointer; }
+    .aya-fps-notice button { float: right; margin: 10px 0 0 12px; min-height: 32px; padding: 0 14px; border: 1px solid #c94d3b;
+      border-radius: 0; background: #c94d3b; color: #fff; font: 500 14px Geist, system-ui, sans-serif; cursor: pointer; }
   `;
 
   return {
@@ -2773,9 +2773,9 @@ window.ayaFrameRateNotice = (() => {
       background: #141416; color: #fafafa; font: 400 14px/1.5 Geist, ui-sans-serif, system-ui, sans-serif; outline: none;
     }
     .aym-backdrop textarea { min-height: 72px; resize: vertical; }
-    .aym-backdrop input:focus, .aym-backdrop textarea:focus { border-color: #c74652; }
+    .aym-backdrop input:focus, .aym-backdrop textarea:focus { border-color: #c94d3b; }
     .aym-check { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 4px; cursor: pointer; }
-    .aym-backdrop .aym-check input { flex: none; width: 16px; height: 16px; margin: 3px 0 0; padding: 0; accent-color: #c74652; }
+    .aym-backdrop .aym-check input { flex: none; width: 16px; height: 16px; margin: 3px 0 0; padding: 0; accent-color: #c94d3b; }
     .aym-check > span { color: #fafafa; }
     .aym-check small { display: block; color: #a2a2a9; font-size: 12px; }
     .aym-segmented { display: flex; }
@@ -2789,8 +2789,8 @@ window.ayaFrameRateNotice = (() => {
     }
     .aym-btn:hover:not(:disabled) { background: #2a2a2e; }
     .aym-btn:disabled { opacity: 0.5; cursor: default; }
-    .aym-btn.primary, .aym-segmented .aym-btn[aria-pressed=true] { border-color: #c74652; background: #c74652; color: #fff; position: relative; }
-    .aym-btn.primary:hover:not(:disabled) { background: #b53a45; border-color: #b53a45; }
+    .aym-btn.primary, .aym-segmented .aym-btn[aria-pressed=true] { border-color: #c94d3b; background: #c94d3b; color: #fff; position: relative; }
+    .aym-btn.primary:hover:not(:disabled) { background: #b84235; border-color: #b84235; }
     .aym-btn.danger { border-color: #f87171; color: #fecaca; }
     .aym-btn.icon { width: 32px; min-height: 32px; padding: 0; border-color: transparent; background: transparent; color: #a2a2a9; }
     .aym-btn.icon:hover { background: #222225; color: #fafafa; }
@@ -2812,7 +2812,7 @@ window.ayaFrameRateNotice = (() => {
     .aym-links a:hover { text-decoration: underline; }
     .aym-toast {
       position: fixed; right: 16px; bottom: 36px; z-index: 2147483001; display: flex; align-items: center; gap: 12px;
-      max-width: min(420px, calc(100vw - 32px)); padding: 12px 14px; border: 1px solid #2a2a2e; border-left: 2px solid #c74652;
+      max-width: min(420px, calc(100vw - 32px)); padding: 12px 14px; border: 1px solid #2a2a2e; border-left: 2px solid #c94d3b;
       background: #18181a; box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); color: #fafafa;
       font: 13px/1.45 Geist, ui-sans-serif, system-ui, sans-serif;
     }
@@ -4054,11 +4054,11 @@ window.ayaStudioAgent = (() => {
     .aya-agent-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .aya-agent-row label { color: #a2a2a9; font-size: 13px; }
     .aya-agent-panel input[type=number] { width: 96px; height: auto; box-sizing: border-box; padding: 7px 10px; border: 1px solid #2a2a2e; border-radius: 0; background: #141416; color: #fafafa; font: inherit; box-shadow: none; outline: none; }
-    .aya-agent-panel input[type=number]:focus { border-color: #c74652; }
+    .aya-agent-panel input[type=number]:focus { border-color: #c94d3b; }
     .aya-agent-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border: 1px solid #404045; border-radius: 0; background: #222225; color: #fafafa; font: 500 13px/1 inherit; cursor: pointer; white-space: nowrap; }
     .aya-agent-btn:hover { background: #2a2a2e; }
-    .aya-agent-btn.primary { border-color: #c74652; background: #c74652; color: #fff; }
-    .aya-agent-btn.primary:hover { background: #b53a45; border-color: #b53a45; }
+    .aya-agent-btn.primary { border-color: #c94d3b; background: #c94d3b; color: #fff; }
+    .aya-agent-btn.primary:hover { background: #b84235; border-color: #b84235; }
     .aya-agent-btn.icon { width: 32px; min-height: 32px; padding: 0; border-color: transparent; background: transparent; color: #a2a2a9; }
     .aya-agent-status { margin-top: 14px; padding: 10px 12px; border: 1px solid #2a2a2e; border-left: 3px solid #6e6e76; background: #1d1d20; color: #a2a2a9; font-size: 13px; }
     .aya-agent-status[data-state=connected] { border-left-color: #22c55e; color: #fafafa; }
@@ -4283,8 +4283,8 @@ window.ayaStudioAgent = (() => {
         if (ayaPlayerEmbedded)
           document.documentElement.classList.add("aya-player-embedded");
 
-        const runtimeVersion = "8e963d5a4aa439f48ec0f684";
-        const runtimeDataVersion = "fd83f01122358c884465de56";
+        const runtimeVersion = "c9be8f9a861d16f77a8de4f4";
+        const runtimeDataVersion = "0e9fdc62c054b247261020ef";
         // Emscripten still requests Aya.App.data so it can apply the
         // Player preload layout, but the fetch override serves the identical
         // package shared by Player, Server, and Studio from one cache key.
@@ -6168,8 +6168,8 @@ window.ayaStudioAgent = (() => {
         if (window.AYA_APP_MODE !== 1)
           return;
 
-      const runtimeVersion = "8e963d5a4aa439f48ec0f684";
-      const runtimeDataVersion = "fd83f01122358c884465de56";
+      const runtimeVersion = "c9be8f9a861d16f77a8de4f4";
+      const runtimeDataVersion = "0e9fdc62c054b247261020ef";
       // Emscripten still requests Aya.App.data so it can apply the Server
       // preload layout, but the fetch override serves the identical package
       // shared by Player, Server, and Studio from one cache key.
@@ -6701,8 +6701,8 @@ window.ayaStudioAgent = (() => {
         if (window.AYA_APP_MODE !== 2)
           return;
 
-        const runtimeVersion = "8e963d5a4aa439f48ec0f684";
-        const runtimeDataVersion = "fd83f01122358c884465de56";
+        const runtimeVersion = "c9be8f9a861d16f77a8de4f4";
+        const runtimeDataVersion = "0e9fdc62c054b247261020ef";
         const runtimeDataUrl = new URL("/runtime/Aya.App.data", location.origin).href;
         const browserFetch = window.fetch.bind(window);
         const nativeFetch = async (input, init) => {
@@ -7364,7 +7364,7 @@ window.ayaStudioAgent = (() => {
               notice.id = "aya-context-lost";
               notice.setAttribute("role", "alert");
               notice.style.cssText = "position:fixed;z-index:2147482000;left:50%;top:16px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));" +
-                "padding:12px 16px;border:1px solid #c74652;background:#18181a;color:#fafafa;font:14px/1.5 Geist,system-ui,sans-serif;box-shadow:0 12px 32px rgb(0 0 0 / 40%)";
+                "padding:12px 16px;border:1px solid #c94d3b;background:#18181a;color:#fafafa;font:14px/1.5 Geist,system-ui,sans-serif;box-shadow:0 12px 32px rgb(0 0 0 / 40%)";
               notice.textContent = "The graphics device was reset, so the viewport can't be drawn anymore. Save your place, then reload Studio.";
               document.body.append(notice);
             }, true);

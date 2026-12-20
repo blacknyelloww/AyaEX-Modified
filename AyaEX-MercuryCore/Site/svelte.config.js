@@ -9,7 +9,9 @@ export default {
 		adapter: adapter(),
 		alias: { $components: "./src/components" },
 		// The server hook validates this exception against the trusted proxy headers.
-		csrf: { trustedOrigins: ["https://localhost:8010"] },
+		csrf: {
+			trustedOrigins: ["https://localhost:8010", "https://kwi.us.ci"],
+		},
 
 		// Pages run only what the Site serves itself: SvelteKit puts a fresh
 		// nonce on its own inline script and styles, and on the theme's style

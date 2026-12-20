@@ -12,6 +12,20 @@ type Render = {
 	status: Status
 }
 
+type BodyColours = {
+	Head: number
+	LeftArm: number
+	LeftLeg: number
+	RightArm: number
+	RightLeg: number
+	Torso: number
+}
+
+type AvatarSettings = {
+	avatarRig?: string
+	bodyColours: BodyColours
+}
+
 /**
  * Requests a render from RCCService
  * @param renderType The type of render to request, "Clothing", "Avatar", "Model", or "Mesh".
@@ -53,20 +67,39 @@ export default async function (
 
 	// avatars render as the user's avatar type (lib/rigTypes.ts)
 	let avatarRig = "R6"
+	let bodyColours: BodyColours | undefined
 	if (renderType === "Avatar") {
-		const [[rig]] = await db.query<(string | undefined)[][]>(
-			"SELECT VALUE avatarRig FROM $user",
+		const [[settings]] = await db.query<AvatarSettings[][]>(
+			"SELECT avatarRig, bodyColours FROM $user",
 			{ user: Record("user", relativeId.toString()) }
 		)
-		if (rig === "R15") avatarRig = rig
+		if (!settings)
+			throw new Error(
+				`User ${relativeId} not found while preparing avatar render`
+			)
+		if (!settings.bodyColours)
+			throw new Error(
+				`User ${relativeId} has no body colours to render`
+			)
+		if (settings.avatarRig === "R15") avatarRig = settings.avatarRig
+		bodyColours = settings.bodyColours
 	}
 
-	const script = (await scriptFile.text())
+	let script = (await scriptFile.text())
 		.replaceAll("_BASE_URL", `"${new URL(renderOrigin()).host}"`)
 		.replaceAll("_RENDER_TYPE", `"${renderType}"`)
 		.replaceAll("_ASSET_ID", `"${relativeName}"`) // TODO: make not string
 		.replaceAll("_PING_URL", `"${pingUrl}"`)
 		.replaceAll("_AVATAR_RIG", `"${avatarRig}"`)
+	if (bodyColours) {
+		script = script
+			.replaceAll("_BODY_HEAD", bodyColours.Head.toString())
+			.replaceAll("_BODY_LEFT_ARM", bodyColours.LeftArm.toString())
+			.replaceAll("_BODY_LEFT_LEG", bodyColours.LeftLeg.toString())
+			.replaceAll("_BODY_RIGHT_ARM", bodyColours.RightArm.toString())
+			.replaceAll("_BODY_RIGHT_LEG", bodyColours.RightLeg.toString())
+			.replaceAll("_BODY_TORSO", bodyColours.Torso.toString())
+	}
 
 	// If the file doesn't exist, wait for it to be created
 	// if it does exist, wait for it to be modified

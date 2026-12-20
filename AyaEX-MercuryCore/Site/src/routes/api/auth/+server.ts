@@ -1,11 +1,10 @@
-// Recovery phrase sign-in (lib/phrase.ts). The browser asks for a challenge,
-// signs it with the key from the player's phrase, and sends the answer with
-// one of these operations, as JSON:
+// Authentication operations. Phrase sign-in and phrase changes use signed
+// challenges from lib/phrase.ts; registration uses a password:
 //
 //   challenge          { purpose }                    -> { nonce }
 //   login              answer
 //   checkRegistration  { username, email?, regkey? }  -> { initial } or { errors }
-//   register           { username, email?, regkey?, powToken, powNonce, ...answer }
+//   register           { username, email?, regkey?, password, powToken, powNonce }
 //   setPhrase          answer               (signed in, no phrase yet)
 //   checkPhrase        answer               (signed in: is this my phrase?)
 //   replacePhrase      { current, next }    (answers for the old and new phrase)
@@ -16,9 +15,11 @@
 // solved proof of work from /api/pow (lib/server/pow.ts).
 
 import { error, json } from "@sveltejs/kit"
+import { passwordError } from "$lib/password"
 import type { Purpose } from "$lib/phrase"
 import { cookieName, cookieOptions, createSession } from "$lib/server/auth"
 import { readText } from "$lib/server/body"
+import { isSiteOrigin } from "$lib/server/origin"
 import {
 	type Answer,
 	challenge,
@@ -29,7 +30,6 @@ import {
 import { checkPow } from "$lib/server/pow"
 import { checkDetails, createAccount, type Details } from "$lib/server/register"
 import { rateLimit } from "$lib/server/requestRateLimit"
-import { isSiteOrigin } from "$lib/server/origin"
 import { findResetCode, useResetCode } from "$lib/server/resetCode"
 import { db, Record } from "$lib/server/surreal"
 
@@ -78,8 +78,7 @@ export async function POST(event) {
 	})
 
 	const origin = request.headers.get("origin")
-	if (origin && !isSiteOrigin(request))
-		error(403, "Invalid origin")
+	if (origin && !isSiteOrigin(request)) error(403, "Invalid origin")
 	if (!request.headers.get("content-type")?.startsWith("application/json"))
 		error(415, "Expected JSON")
 	// count bytes from the stream: Content-Length can be missing or false
@@ -139,21 +138,22 @@ export async function POST(event) {
 
 		case "register": {
 			if (user) error(400, "You're already signed in")
-			// before anything else: it's the cheapest check, and the one
-			// that keeps scripts from creating accounts by the thousand
+			const password =
+				typeof data.password === "string" ? data.password : ""
+			const passwordIssue = passwordError(password)
+			if (passwordIssue)
+				return json({ errors: { password: passwordIssue } })
+			// Check proof of work before password hashing or database work.
 			await checkPow("register", data.powToken, data.powNonce)
-			const answer = answerOf(data)
-			if (!(await verifyAnswer(answer, "register", null))) failed()
 			const details = detailsOf(data)
 			const checked = await checkDetails(details)
 			if (checked.errors) return json({ errors: checked.errors })
-			if (await userByKey(answer.publicKey))
-				error(409, "That phrase already belongs to an account")
+			const hashedPassword = await Bun.password.hash(password)
 			const created = await createAccount(
 				fetch,
 				details,
 				checked,
-				answer.publicKey
+				hashedPassword
 			)
 			return await signIn(String(created.id))
 		}

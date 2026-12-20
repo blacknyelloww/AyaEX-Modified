@@ -1,7 +1,6 @@
-# Local Mercury Core + Aya deployment, served at http://localhost:8010.
-# localhost is a secure context, so the multithreaded Aya WebAssembly Player
-# works over plain HTTP. For a public deployment, use an HTTPS site address and
-# set ORIGIN/Domain to match.
+# Mercury Core + Aya deployment on port 8010. In Codespaces, this listener must
+# accept forwarded connections; set ORIGIN/Domain to the forwarded HTTPS URL.
+# For a local setup, localhost is a secure context for the multithreaded Player.
 
 # Trust the local Caddy/loopback proxy in front of the Site (the VPS Caddy
 # imports this file), so {client_ip} below is the visitor's address rather than
@@ -21,7 +20,9 @@
 	}
 }
 
-:8010 {
+http://:8010 {
+	bind 0.0.0.0
+	bind 127.0.0.1
 	# Unified Aya WebAssembly runtime. Multithreaded Wasm needs cross-origin
 	# isolation, so the launcher and its assets carry COOP/COEP.
 	# Client channels: the Site sets this cookie from the user's settings
